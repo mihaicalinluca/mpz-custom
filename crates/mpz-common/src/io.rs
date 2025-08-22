@@ -35,7 +35,11 @@ pin_project! {
 impl Io {
     #[doc(hidden)]
     pub fn from_io<Io: AsyncRead + AsyncWrite + Send + Sync + Unpin + 'static>(io: Io) -> Self {
-        let framed = Box::new(LengthDelimitedCodec::builder().new_framed(io.compat()));
+        let framed = Box::new(
+            LengthDelimitedCodec::builder()
+                .max_frame_length(16 * 1024 * 1024) // 16MB - increased from default 8MB for large TLSNotary requests
+                .new_framed(io.compat())
+        );
 
         Self {
             inner: Inner::Transport {
