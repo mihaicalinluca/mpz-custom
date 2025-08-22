@@ -37,7 +37,7 @@ impl Io {
     pub fn from_io<Io: AsyncRead + AsyncWrite + Send + Sync + Unpin + 'static>(io: Io) -> Self {
         let framed = Box::new(
             LengthDelimitedCodec::builder()
-                .max_frame_length(16 * 1024 * 1024) // 16MB - increased from default 8MB for large TLSNotary requests
+                .max_frame_length(64 * 1024 * 1024) // 64MB - increased from default 8MB for large TLSNotary encrypted MPC transfers
                 .new_framed(io.compat())
         );
 
